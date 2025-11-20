@@ -1,11 +1,11 @@
-var before = document.getElementById("before");
-var liner = document.getElementById("liner");
-var command = document.getElementById("typer"); 
-var textarea = document.getElementById("texter"); 
-var terminal = document.getElementById("terminal");
+const before = document.getElementById("before");
+const liner = document.getElementById("liner");
+const command = document.getElementById("typer"); 
+const textarea = document.getElementById("texter"); 
+const terminal = document.getElementById("terminal");
 
-var git = 0;
-var pw = false;
+let git = 0;
+let pw = false;
 let pwd = false;
 var commands = [];
 
@@ -78,73 +78,142 @@ function enterKey(e) {
 }
 
 function commander(cmd) {
-  switch (cmd.toLowerCase()) {
-    case "list":
-      loopLines(list, "color2 margin", 80);
-      break;
-    case "whois":
-      loopLines(whois, "color2 margin", 80);
-      break;
-    case "whoami":
-      loopLines(whoami, "color2 margin", 80);
-      break;
-    case "sudo":
-      addLine("You're not an admin...", "color2", 80);
-      setTimeout(function() {
-        window.open('https://www.youtube.com/watch?v=RvPRrIOa8Nw&ab_channel=Jason');
-      }, 1000); 
-      break;
-    case "social":
-      loopLines(social, "color2 margin", 80);
-      break;
-    case "secret":
-      liner.classList.add("password");
-      pw = true;
-      break;
-    case "projects":
-      loopLines(projects, "color2 margin", 80);
-      break;
-    case "password":
-      addLine("<span class=\"inherit\"> Negative!!🔮</span>", "error", 100);
-      break;
-    case "history":
-      addLine("<br>", "", 0);
-      loopLines(commands, "color2", 80);
-      addLine("<br>", "command", 80 * commands.length + 50);
-      break;
-    case "email":
-      addLine('Opening mailto:<a href="mailto:pdorney@gmail.com">pdorney@gmail.com</a>...', "color2", 80);
-      newTab(email);
-      break;
-    case "clear":
-      setTimeout(function() {
-        terminal.innerHTML = '<a id="before"></a>';
-        before = document.getElementById("before");
-      }, 1);
-      break;
-    case "banner":
-      loopLines(banner, "", 80);
-      break;
-    // socials
-    case "twitter":
-      addLine("Twitter Loading...", "color2", 0);
-      newTab(twitter);
-      break;
-    case "linkedin":
-      addLine("LinkedIn Loading...", "color2", 0);
-      newTab(linkedin);
-      break;
-    case "github":
-      addLine("GitHub Loading...", "color2", 0);
-      newTab(github);
-      break;
-    default:
-      addLine("<span class=\"inherit\">Command not found. For the list of commands, type <span class=\"command\">'list'</span>.</span>", "error", 100);
-      break;
+  try {
+    const cmdParts = cmd.toLowerCase().trim().split(/\s+/);
+    const baseCmd = cmdParts[0];
+    const arg = cmdParts[1];
+    
+    switch (baseCmd) {
+      case "help":
+        if (arg && commandHelp[arg]) {
+          showCommandHelp(arg);
+        } else if (arg) {
+          addLine(`<span class="inherit">Command '<span class="command">${arg}</span>' not found. Type <span class="command">'help'</span> to see all available commands.</span>`, "error", 100);
+        } else {
+          showAllHelp();
+        }
+        break;
+      case "list":
+        loopLines(list, "color2 margin", 80);
+        break;
+      case "whois":
+        loopLines(whois, "color2 margin", 80);
+        break;
+      case "whoami":
+        loopLines(whoami, "color2 margin", 80);
+        break;
+      case "sudo":
+        addLine("You're not an admin...", "color2", 80);
+        setTimeout(function() {
+          window.open('https://www.youtube.com/watch?v=RvPRrIOa8Nw&ab_channel=Jason');
+        }, 1000); 
+        break;
+      case "social":
+        loopLines(social, "color2 margin", 80);
+        break;
+      case "secret":
+        liner.classList.add("password");
+        pw = true;
+        break;
+      case "projects":
+        loopLines(projects, "color2 margin", 80);
+        break;
+      case "password":
+        addLine("<span class=\"inherit\"> Negative!!🔮</span>", "error", 100);
+        break;
+      case "history":
+        addLine("<br>", "", 0);
+        loopLines(commands, "color2", 80);
+        addLine("<br>", "command", 80 * commands.length + 50);
+        break;
+      case "email":
+        addLine('Opening mailto:<a href="mailto:pdorney@gmail.com">pdorney@gmail.com</a>...', "color2", 80);
+        newTab(email);
+        break;
+      case "clear":
+        setTimeout(function() {
+          terminal.innerHTML = '<a id="before"></a>';
+          before = document.getElementById("before");
+        }, 1);
+        break;
+      case "banner":
+        loopLines(banner, "", 80);
+        break;
+      // socials
+      case "twitter":
+        addLine("Twitter Loading...", "color2", 0);
+        newTab(twitter);
+        break;
+      case "linkedin":
+        addLine("LinkedIn Loading...", "color2", 0);
+        newTab(linkedin);
+        break;
+      case "github":
+        addLine("GitHub Loading...", "color2", 0);
+        newTab(github);
+        break;
+      default:
+        addLine("<span class=\"inherit\">Command not found. Type <span class=\"command\">'list'</span> or <span class=\"command\">'help'</span> for available commands.</span>", "error", 100);
+        break;
+    }
+  } catch (error) {
+    console.error('Error executing command:', error);
+    addLine("An error occurred while executing the command", "error", 100);
   }
 }
 
+function showCommandHelp(cmdName) {
+  const help = commandHelp[cmdName];
+  if (!help) return;
+  
+  const helpLines = [
+    "<br>",
+    `<span class="command">${cmdName}</span> - ${help.description}`,
+    "<br>",
+    `<span class="color2">Category:</span> ${help.category}`,
+    `<span class="color2">Usage:</span> <span class="command">${help.usage}</span>`,
+    "<br>",
+    `<span class="color2">Description:</span>`,
+    help.details,
+    "<br>",
+  ];
+  
+  loopLines(helpLines, "color2 margin", 80);
+}
+
+function showAllHelp() {
+  const categories = {
+    "Information": ["whois", "whoami", "projects"],
+    "Social": ["social", "twitter", "linkedin", "github"],
+    "Contact": ["email"],
+    "System": ["list", "help", "history", "clear", "banner"],
+    "Special": ["secret", "sudo", "password"]
+  };
+  
+  const helpLines = [
+    "<br>",
+    '<span class="command">HELP</span> - Available Commands',
+    "<br>",
+    '<span class="color2">Type <span class="command">help [command]</span> for detailed information about any command.</span>',
+    "<br>",
+  ];
+  
+  Object.keys(categories).forEach(category => {
+    helpLines.push(`<br><span class="command">${category.toUpperCase()}</span>`);
+    categories[category].forEach(cmd => {
+      if (commandHelp[cmd]) {
+        helpLines.push(`  <span class="command">${cmd}</span> - ${commandHelp[cmd].description}`);
+      }
+    });
+  });
+  
+  helpLines.push("<br>");
+  
+  loopLines(helpLines, "color2 margin", 80);
+}
+
 function newTab(link) {
+  const loadingMessage = addLine("Loading...", "color2", 0);
   setTimeout(function() {
     window.open(link, "_blank");
   }, 500);
@@ -175,4 +244,17 @@ function loopLines(name, style, time) {
   name.forEach(function(item, index) {
     addLine(item, style, index * time);
   });
+}
+
+// Add local storage for command history
+function saveCommandHistory() {
+  localStorage.setItem('terminalHistory', JSON.stringify(commands.slice(-50)));
+}
+
+function loadCommandHistory() {
+  const saved = localStorage.getItem('terminalHistory');
+  if (saved) {
+    commands = JSON.parse(saved);
+    git = commands.length;
+  }
 }

@@ -8,13 +8,14 @@
     <link rel="icon" type="image/x-icon" href="img/fav-icon.png" />
 </head>
 <body>
-    <div id="terminal">
+    <div id="terminal" role="main" aria-label="Terminal Interface">
       <a id="before"></a>
     </div>
-    <div id="command" onclick="$('texter').focus();">
+    <div id="command" onclick="$('texter').focus();" role="textbox">
       <textarea
         type="text"
         id="texter"
+        aria-label="Terminal Input"
         onkeyup="typeIt(this, event)"
         onkeydown="typeIt(this, event); 
                    moveIt(this.value.length, event)"
